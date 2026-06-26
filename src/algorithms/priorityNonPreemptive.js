@@ -36,15 +36,16 @@ export function runPriorityNP(processes) {
       }
     }
 
-    timeline.push(createSnapshot(time, current, readyQueue, ganttChart, completed));
-
     if (!current) {
+      timeline.push(createSnapshot(time, current, readyQueue, ganttChart, completed));
       time++;
       continue;
     }
 
     current.remainingTime--;
     time++;
+
+    timeline.push(createSnapshot(time, current, readyQueue, ganttChart, completed));
 
     if (current.remainingTime === 0) {
       ganttChart.push({ pid: current.pid, start: current.ganttStart, end: time });

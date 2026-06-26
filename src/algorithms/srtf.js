@@ -55,15 +55,16 @@ export function runSRTF(processes) {
     arrivalIdx = addArrivals(arrivals, arrivalIdx, time, readyQueue, addedSet);
     selectProcess();
 
-    timeline.push(createSnapshot(time, current, readyQueue, ganttChart, completed));
-
     if (!current) {
+      timeline.push(createSnapshot(time, current, readyQueue, ganttChart, completed));
       time++;
       continue;
     }
 
     current.remainingTime--;
     time++;
+
+    timeline.push(createSnapshot(time, current, readyQueue, ganttChart, completed));
 
     if (current.remainingTime === 0) {
       ganttChart.push({ pid: current.pid, start: ganttStart, end: time });

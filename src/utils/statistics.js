@@ -22,14 +22,18 @@ export function calculateAggregateStats(processes, totalTime, cpuUtilization = 0
   const n = processes.length;
   const sumWaiting = processes.reduce((s, p) => s + p.waitingTime, 0);
   const sumTurnaround = processes.reduce((s, p) => s + p.turnaroundTime, 0);
-  const sumResponse = processes.reduce((s, p) => s + p.responseTime, 0);
+  
+  // Only count processes that have started (responseTime >= 0)
+  const startedProcesses = processes.filter(p => p.responseTime >= 0);
+  const startedCount = startedProcesses.length;
+  const sumResponse = startedProcesses.reduce((s, p) => s + p.responseTime, 0);
 
   const throughput = totalTime > 0 ? n / totalTime : 0;
 
   return {
     avgWaitingTime: sumWaiting / n,
     avgTurnaroundTime: sumTurnaround / n,
-    avgResponseTime: sumResponse / n,
+    avgResponseTime: startedCount > 0 ? sumResponse / startedCount : 0,
     throughput,
     cpuUtilization,
     totalProcesses: n,

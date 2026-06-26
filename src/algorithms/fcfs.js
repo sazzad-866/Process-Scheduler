@@ -12,7 +12,9 @@ import {
 
 export function runFCFS(processes) {
   const procs = processes.map((p) => ({ ...p, remainingTime: p.burstTime }));
-  const arrivals = [...procs].sort((a, b) => a.arrivalTime - b.arrivalTime);
+  // Sort by arrival time, preserve original order for ties
+  const arrivals = [...procs].sort((a, b) => a.arrivalTime - b.arrivalTime || 
+    processes.indexOf(a) - processes.indexOf(b));
   const results = initResults(procs);
   const timeline = [];
   const ganttChart = [];
@@ -23,9 +25,16 @@ export function runFCFS(processes) {
   let time = 0;
   let current = null;
 
+  // Start time at first arrival if not 0
+  if (arrivals.length > 0 && arrivals[0].arrivalTime > 0) {
+    time = arrivals[0].arrivalTime;
+  }
+
   while (completed.size < procs.length) {
+    // Add all processes that have arrived by current time
     arrivalIdx = addArrivals(arrivals, arrivalIdx, time, readyQueue, addedSet);
 
+    // If no process running and ready queue has processes, start the first one
     if (!current && readyQueue.length > 0) {
       current = readyQueue.shift();
       current.ganttStart = time;
@@ -34,16 +43,21 @@ export function runFCFS(processes) {
       }
     }
 
-    timeline.push(createSnapshot(time, current, readyQueue, ganttChart, completed));
-
+    // If no process running, advance time and continue
     if (!current) {
+      timeline.push(createSnapshot(time, current, readyQueue, ganttChart, completed));
       time++;
       continue;
     }
 
+    // Execute current process for one time unit
     current.remainingTime--;
     time++;
 
+    // Take snapshot after time increment
+    timeline.push(createSnapshot(time, current, readyQueue, ganttChart, completed));
+
+    // If current process completed
     if (current.remainingTime === 0) {
       ganttChart.push({ pid: current.pid, start: current.ganttStart, end: time });
       results[current.pid].completionTime = time;
@@ -54,6 +68,7 @@ export function runFCFS(processes) {
       current = null;
     }
 
+    // Add any new arrivals after time increment
     arrivalIdx = addArrivals(arrivals, arrivalIdx, time, readyQueue, addedSet);
   }
 

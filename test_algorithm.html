@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test FCFS Algorithm</title>
+</head>
+<body>
+    <script type="module">
+        import { runFCFS } from './src/algorithms/fcfs.js';
+        
+        const testProcesses = [
+            { pid: 'P1', arrivalTime: 0, burstTime: 5, priority: 2 },
+            { pid: 'P2', arrivalTime: 1, burstTime: 4, priority: 1 },
+            { pid: 'P3', arrivalTime: 2, burstTime: 2, priority: 4 },
+            { pid: 'P4', arrivalTime: 4, burstTime: 1, priority: 3 },
+        ];
+        
+        const result = runFCFS(testProcesses);
+        
+        console.log('Gantt Chart:', result.ganttChart);
+        console.log('Total Time:', result.totalTime);
+        console.log('\nProcess Results:');
+        result.processes.forEach(p => {
+            console.log(`${p.pid}: Arrival=${p.arrivalTime}, Burst=${p.burstTime}, Completion=${p.completionTime}, Turnaround=${p.turnaroundTime}, Waiting=${p.waitingTime}, Response=${p.responseTime}`);
+        });
+        
+        const avgTurnaround = result.processes.reduce((sum, p) => sum + p.turnaroundTime, 0) / 4;
+        const avgWaiting = result.processes.reduce((sum, p) => sum + p.waitingTime, 0) / 4;
+        const avgResponse = result.processes.reduce((sum, p) => sum + p.responseTime, 0) / 4;
+        
+        console.log('\nAverages:');
+        console.log('Avg Turnaround:', avgTurnaround);
+        console.log('Avg Waiting:', avgWaiting);
+        console.log('Avg Response:', avgResponse);
+    </script>
+</body>
+</html>
